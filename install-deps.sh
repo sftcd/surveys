@@ -33,6 +33,13 @@ startdir=`/bin/pwd`
 
 # This isn't efficiently idempotent - it'll redo the lot each time
 
+# There's a bit of difference between Ubuntu and debian. This is maybe
+# not a perfect way to detect that but we'll try it. We don't have all
+# this worked out for other distros.
+
+# this'll be zero on debian, >0 on Ubuntu
+isubuntu=$(lsb_release -a | grep -c "Ubuntu")
+
 # start out in good state
 sudo apt-get update
 sudo apt-get -y upgrade
@@ -79,13 +86,22 @@ sudo -H  apt -y install  python3-geoip2
 sudo -H  apt -y install  python3-graphviz
 sudo -H  apt -y install  python3-dateutil
 sudo -H  apt -y install  python3-jsonpickle
-sudo -H  apt -y install  python3-pympler
+if [[ "$isubuntu" != "0" ]]
+then
+    sudo -H  apt -y install  python3-pympler
+fi
 sudo -H  apt -y install  python3-netaddr
 sudo -H  apt -y install  python3-cryptography
 sudo -H  apt -y install  python3-wordcloud
 sudo -H  apt -y install  python3-plotly
 sudo -H  apt -y install  python3-networkx
 sudo -H  apt -y install  python3-scipy
+
+
+if [[ "$isubuntu" == "0" ]]
+then
+    pip3 install --break-system-packages pympler
+fi
 
 # better get wget
 sudo apt-get -y install wget
@@ -122,7 +138,9 @@ cd $HOME/code/
 git clone https://github.com/zmap/zgrab2.git
 cd zgrab2
 make
-sudo make install
+# install locally to $HOME/go/bin - the sudo version
+# of this doesn't do the right thing on Debian
+make install
 
 
 # get ciphersuite stuff
