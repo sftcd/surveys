@@ -70,7 +70,12 @@ do
 done
 
 # zmap is an install
-sudo apt-get -y install zmap
+# sudo apt-get -y install zmap
+# ...or you probably need to build from source as the
+# ubuntu 24.04 install is v2.1.1 and that uses the
+# whitelist/blacklist terms rather than allowlist/blocklist
+# which our scripts now use 
+echo "You should build zmap from source - see https://github.com/zmap/zmap/blob/main/INSTALL.md"
 
 # maxmind - enough to just use our update tool
 ./mm_update.sh
@@ -106,17 +111,18 @@ fi
 # better get wget
 sudo apt-get -y install wget
 
-if [ ! -d /usr/lib/go-1.25 ]
+if [ ! -d /usr/lib/go-1.27 ]
 then
 mkdir -p $HOME/code/golang
 	cd $HOME/code/golang
-	GOTARBALL=go1.25.0.linux-amd64.tar.gz
-	GOURL=https://dl.google.com/go/$GOTARBALL
+	# GOTARBALL=go1.25.0.linux-amd64.tar.gz
+	# GOURL=https://dl.google.com/go/$GOTARBALL
+	GOURL=https://go.dev/dl/go1.27.4.linux-amd64.tar.gz
 	wget $GOURL
 	tar xzvf $GOTARBALL
-	sudo mv go /usr/lib/go-1.25
-	sudo ln -sf /usr/lib/go-1.25 /usr/lib/go
-	sudo ln -sf /usr/lib/go-1.25/bin/go /usr/bin/go
+	sudo mv go /usr/lib/go-1.27
+	sudo ln -sf /usr/lib/go-1.27 /usr/lib/go
+	sudo ln -sf /usr/lib/go-1.27/bin/go /usr/bin/go
 
 	# add GOPATH to .bashrc
 	donealready=`grep GOPATH $HOME/.bashrc`
